@@ -3,6 +3,7 @@
 #include "restart.h"
 #include "comm.h"
 #include "ha_discovery.h"
+#include "webota.h"
 
 #define MQTT_attr "espaltherma/ATTR"
 #define MQTT_lwt "espaltherma/LWT"
@@ -123,7 +124,7 @@ void reconnectMqtt()
       unsigned long start = millis();
       while (millis() < start + 5000)
       {
-        ArduinoOTA.handle();
+        webOTALoop();
       }
 
       if (i++ == 100) {
@@ -262,7 +263,7 @@ void callbackDebugSerial(byte *payload, unsigned int length)
     
     // Allow other operations during waiting
     client.loop();
-    ArduinoOTA.handle();
+    webOTALoop();
     yield();
   }
   

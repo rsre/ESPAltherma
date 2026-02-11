@@ -18,6 +18,9 @@
 
 #define FREQUENCY 30000 //query values every 30 sec
 
+// Uncomment and set a password to require authentication for web OTA updates
+// #define OTA_PASSWORD "changeme"
+
 #if defined(ARDUINO_M5Stick_C) || defined(ARDUINO_M5Stick_C_Plus) || defined(ARDUINO_M5Stick_C_Plus2)  || defined(ARDUINO_M5Stack_Tough)
 // Values used when M5StickC, M5STickCPlus or M5Stick_C_Plus2 environment is selected:
 #define RX_PIN    36// Pin connected to the TX pin of X10A 

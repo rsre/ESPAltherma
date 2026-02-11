@@ -19,8 +19,6 @@
 #include <HardwareSerial.h>
 
 #include <PubSubClient.h>
-#include <ArduinoOTA.h>
-
 #if __has_include("my_setup.h")
 #include "my_setup.h"
 #else
@@ -101,10 +99,10 @@ boolean display_sleeping = false;
 void extraLoop()
 {
   client.loop();
-  ArduinoOTA.handle();
+  webOTALoop();
   while (busy)
   { //Stop processing during OTA
-    ArduinoOTA.handle();
+    webOTALoop();
   }
 
 #if !defined(ARDUINO_M5Stick_C_Plus2) && defined(ARDUINO_M5Stick_C) || defined(ARDUINO_M5Stick_C_Plus) 
@@ -358,16 +356,7 @@ void setup()
   readEEPROM();//Restore previous state
   mqttSerial.print("Setting up wifi...");
   setup_wifi();
-  ArduinoOTA.setHostname("ESPAltherma");
-  ArduinoOTA.onStart([]() {
-    busy = true;
-  });
-
-  ArduinoOTA.onError([](ota_error_t error) {
-    mqttSerial.print("Error on OTA - restarting");
-    restart_board();
-  });
-  ArduinoOTA.begin();
+  setupWebOTA();
 
   #ifdef MQTT_ENCRYPTED
   // Required to establish encrypted connections. 
