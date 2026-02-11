@@ -1,0 +1,187 @@
+{
+  "name": "PROTOCOL_S_ROTEX",
+  "protocol": "S",
+  "sensors": [
+    {
+      "id": "circulation_pump",
+      "registry_id": "0x53",
+      "offset": 0,
+      "conv_id": 200,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Circulation pump",
+      "type": "binary_sensor"
+    },
+    {
+      "id": "external_heater",
+      "registry_id": "0x53",
+      "offset": 3,
+      "conv_id": 200,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "External heater?",
+      "type": "binary_sensor"
+    },
+    {
+      "id": "priority_to_domestic_water",
+      "registry_id": "0x53",
+      "offset": 5,
+      "conv_id": 200,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Priority to domestic water",
+      "type": "binary_sensor"
+    },
+    {
+      "id": "burner_inhibit_from_solaris",
+      "registry_id": "0x53",
+      "offset": 6,
+      "conv_id": 200,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Burner inhibit from solaris",
+      "type": "binary_sensor"
+    },
+    {
+      "id": "refrig_temp_liquid_side_c",
+      "registry_id": "0x54",
+      "offset": 0,
+      "conv_id": 153,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "Refrig. Temp. liquid side(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "inlet_water_temp_c",
+      "registry_id": "0x54",
+      "offset": 2,
+      "conv_id": 153,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "Inlet water temp.(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "outlet_water_temp_c",
+      "registry_id": "0x54",
+      "offset": 4,
+      "conv_id": 153,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "Outlet Water Temp.(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "d_c",
+      "registry_id": "0x54",
+      "offset": 6,
+      "conv_id": 153,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "D(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "dhw_tank_temp_c",
+      "registry_id": "0x54",
+      "offset": 8,
+      "conv_id": 153,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "DHW tank temp.(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "f_c",
+      "registry_id": "0x54",
+      "offset": 10,
+      "conv_id": 103,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "F(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "delta_tr_deg",
+      "registry_id": "0x54",
+      "offset": 12,
+      "conv_id": 101,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Delta-Tr(deg)",
+      "type": "sensor",
+      "unit": "K"
+    },
+    {
+      "id": "r_c_setpoint_c",
+      "registry_id": "0x54",
+      "offset": 13,
+      "conv_id": 151,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "R/C Setpoint(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "operation_mode",
+      "registry_id": "0x55",
+      "offset": 0,
+      "conv_id": 201,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Operation Mode",
+      "type": "text_sensor"
+    },
+    {
+      "id": "error_code",
+      "registry_id": "0x55",
+      "offset": 1,
+      "conv_id": 204,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Error Code",
+      "type": "text_sensor"
+    },
+    {
+      "id": "thermo_off_error",
+      "registry_id": "0x55",
+      "offset": 2,
+      "conv_id": 204,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Thermo Off Error",
+      "type": "text_sensor"
+    },
+    {
+      "id": "warning_code",
+      "registry_id": "0x55",
+      "offset": 3,
+      "conv_id": 204,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Warning Code",
+      "type": "text_sensor"
+    },
+    {
+      "id": "caution_code",
+      "registry_id": "0x55",
+      "offset": 4,
+      "conv_id": 204,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Caution Code",
+      "type": "text_sensor"
+    },
+    {
+      "id": "",
+      "registry_id": "0x56",
+      "offset": 0,
+      "conv_id": 103,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "????",
+      "type": "sensor"
+    }
+  ]
+}

@@ -1,0 +1,257 @@
+{
+  "name": "PROTOCOL_S",
+  "protocol": "S",
+  "sensors": [
+    {
+      "id": "hp_sensor_kgcm2",
+      "registry_id": "0x50",
+      "offset": 0,
+      "conv_id": 103,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "HP Sensor(kgcm2)",
+      "type": "sensor"
+    },
+    {
+      "id": "lp_sensor_kgcm2",
+      "registry_id": "0x50",
+      "offset": 2,
+      "conv_id": 103,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "LP Sensor(kgcm2)",
+      "type": "sensor"
+    },
+    {
+      "id": "ev_pls",
+      "registry_id": "0x53",
+      "offset": 0,
+      "conv_id": 152,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "EV (pls)",
+      "type": "sensor"
+    },
+    {
+      "id": "outdoor_fan_upper_rps",
+      "registry_id": "0x53",
+      "offset": 2,
+      "conv_id": 164,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Outdoor Fan (Upper)(rps)",
+      "type": "sensor"
+    },
+    {
+      "id": "outdoor_fan_lower_rps",
+      "registry_id": "0x53",
+      "offset": 3,
+      "conv_id": 164,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Outdoor Fan (Lower)(rps)",
+      "type": "sensor"
+    },
+    {
+      "id": "inv_comp_frequency_hz",
+      "registry_id": "0x53",
+      "offset": 4,
+      "conv_id": 200,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "INV Comp. Frequency(Hz)",
+      "type": "binary_sensor"
+    },
+    {
+      "id": "comp_preheat",
+      "registry_id": "0x53",
+      "offset": 5,
+      "conv_id": 200,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Comp. Preheat",
+      "type": "binary_sensor"
+    },
+    {
+      "id": "52c_output",
+      "registry_id": "0x53",
+      "offset": 6,
+      "conv_id": 200,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "52C Output",
+      "type": "binary_sensor"
+    },
+    {
+      "id": "20r_sv_output",
+      "registry_id": "0x53",
+      "offset": 8,
+      "conv_id": 200,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "20R (SV) Output",
+      "type": "binary_sensor"
+    },
+    {
+      "id": "20s_4_way_output",
+      "registry_id": "0x53",
+      "offset": 7,
+      "conv_id": 200,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "20S (4-way) Output",
+      "type": "binary_sensor"
+    },
+    {
+      "id": "crankcase_heater",
+      "registry_id": "0x53",
+      "offset": 10,
+      "conv_id": 200,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Crankcase Heater",
+      "type": "binary_sensor"
+    },
+    {
+      "id": "ener_cut_output",
+      "registry_id": "0x53",
+      "offset": 11,
+      "conv_id": 200,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Ener-Cut Output",
+      "type": "binary_sensor"
+    },
+    {
+      "id": "indoor_suction_air_temp_c",
+      "registry_id": "0x54",
+      "offset": 0,
+      "conv_id": 103,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "Indoor Suction Air Temp.(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "indoor_heat_exchanger_temp_c",
+      "registry_id": "0x54",
+      "offset": 2,
+      "conv_id": 103,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "Indoor Heat Exchanger Temp.(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "outdoor_air_temp_c",
+      "registry_id": "0x54",
+      "offset": 4,
+      "conv_id": 103,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "Outdoor air temp.(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "outdoor_heat_exchanger_temp_c",
+      "registry_id": "0x54",
+      "offset": 6,
+      "conv_id": 103,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "Outdoor heat exchanger temp.(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "discharge_pipe_temp_c",
+      "registry_id": "0x54",
+      "offset": 8,
+      "conv_id": 109,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "Discharge pipe temp.(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "fin_temp_c",
+      "registry_id": "0x54",
+      "offset": 10,
+      "conv_id": 103,
+      "data_size": 2,
+      "data_type": -1,
+      "label": "Fin Temp.(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "delta_tr_deg",
+      "registry_id": "0x54",
+      "offset": 12,
+      "conv_id": 312,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Delta-Tr(deg)",
+      "type": "sensor",
+      "unit": "K"
+    },
+    {
+      "id": "r_c_setpoint_c",
+      "registry_id": "0x54",
+      "offset": 13,
+      "conv_id": 151,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "R/C Setpoint(C)",
+      "type": "sensor"
+    },
+    {
+      "id": "operation_mode",
+      "registry_id": "0x55",
+      "offset": 0,
+      "conv_id": 201,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Operation Mode",
+      "type": "text_sensor"
+    },
+    {
+      "id": "error_code",
+      "registry_id": "0x55",
+      "offset": 1,
+      "conv_id": 204,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Error Code",
+      "type": "text_sensor"
+    },
+    {
+      "id": "thermo_off_error",
+      "registry_id": "0x55",
+      "offset": 2,
+      "conv_id": 204,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Thermo Off Error",
+      "type": "text_sensor"
+    },
+    {
+      "id": "warning_code",
+      "registry_id": "0x55",
+      "offset": 3,
+      "conv_id": 204,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Warning Code",
+      "type": "text_sensor"
+    },
+    {
+      "id": "caution_code",
+      "registry_id": "0x55",
+      "offset": 4,
+      "conv_id": 204,
+      "data_size": 1,
+      "data_type": -1,
+      "label": "Caution Code",
+      "type": "text_sensor"
+    }
+  ]
+}
