@@ -2,6 +2,7 @@
 #include <EEPROM.h>
 #include "restart.h"
 #include "comm.h"
+#include "ha_discovery.h"
 
 #define MQTT_attr "espaltherma/ATTR"
 #define MQTT_lwt "espaltherma/LWT"
@@ -112,6 +113,9 @@ void reconnectMqtt()
       // Publish empty retained message so discovered entities are removed from HA
       client.publish("homeassistant/select/espAltherma/sg/config", "", true);
 #endif
+
+      // Publish individual HA entity discovery for each label
+      publishHADiscovery(client);
     }
     else
     {

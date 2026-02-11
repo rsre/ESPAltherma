@@ -69,13 +69,22 @@ void updateValues(char regID)
       }
     }
 
+    // Publish individual value to its own state topic for HA auto-discovery
+    if (!shouldSkipLabel(labels[i]->label)) {
+      char slug[80];
+      slugify(labels[i]->label, slug, sizeof(slug));
+      char stateTopic[160];
+      snprintf(stateTopic, sizeof(stateTopic), "espaltherma/state/%s", slug);
+      client.publish(stateTopic, labels[i]->asString);
+    }
+
     #ifdef ONEVAL_ONETOPIC
     char topicBuff[128] = MQTT_OneTopic;
     strcat(topicBuff,labels[i]->label);
     client.publish(topicBuff, labels[i]->asString);
 
     #else
-    if (alpha){      
+    if (alpha){
 
       snprintf(jsonbuff + strlen(jsonbuff), MAX_MSG_SIZE - strlen(jsonbuff), "\"%s\":\"%s\",", labels[i]->label, labels[i]->asString);
     }
