@@ -324,12 +324,8 @@ void setup()
   Serial.begin(115200);
   setupScreen();
   MySerial.begin(9600, SERIAL_CONFIG, RX_PIN, TX_PIN);
-
-#ifdef PIN_THERM
-  // Thermostat relay - Set first to the inactive state, before configuring as outputs (avoid false triggering when initializing)
   pinMode(PIN_THERM, OUTPUT);
   // digitalWrite(PIN_THERM, PIN_THERM_ACTIVE_STATE);
-#endif
 
 #ifdef SAFETY_RELAY_PIN
   pinMode(SAFETY_RELAY_PIN, OUTPUT);

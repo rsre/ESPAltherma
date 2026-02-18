@@ -61,20 +61,15 @@ void saveEEPROM(uint8_t state){
 
 void readEEPROM(){
   if ('R' == EEPROM.read(EEPROM_CHK)){
-#ifdef PIN_THERM
     digitalWrite(PIN_THERM,EEPROM.read(EEPROM_STATE));
     mqttSerial.printf("Restoring previous state: %s",(EEPROM.read(EEPROM_STATE) == PIN_THERM_ACTIVE_STATE)? "On":"Off" );
   }
   else{
     mqttSerial.printf("EEPROM not initialized (%d). Initializing...",EEPROM.read(EEPROM_CHK));
     EEPROM.write(EEPROM_CHK,'R');
-#ifdef PIN_THERM
     EEPROM.write(EEPROM_STATE,!PIN_THERM_ACTIVE_STATE);
-#endif
     EEPROM.commit();
-#ifdef PIN_THERM
     digitalWrite(PIN_THERM,!PIN_THERM_ACTIVE_STATE);
-#endif
   }
 }
 
@@ -93,14 +88,10 @@ void reconnectMqtt()
       client.publish(MQTT_lwt, "Online", true);
 
       // Thermostat relay
-#ifdef PIN_THERM
       client.publish("homeassistant/switch/espAltherma/switch/config", "{\"availability\":[{\"topic\":\"espaltherma/LWT\",\"payload_available\":\"Online\",\"payload_not_available\":\"Offline\"}],\"availability_mode\":\"all\",\"unique_id\":\"espaltherma_switch\",\"device\":{\"identifiers\":[\"ESPAltherma\"],\"manufacturer\":\"ESPAltherma\",\"model\":\"M5StickC PLUS ESP32-PICO\",\"name\":\"ESPAltherma\"},\"icon\":\"mdi:water-boiler\",\"name\":\"EspAltherma Heat Pump Demand\",\"command_topic\":\"espaltherma/POWER\",\"state_topic\":\"espaltherma/STATE\",\"payload_on\":\"ON\",\"payload_off\":\"OFF\"}", true);
-      client.subscribe("espaltherma/POWER");
-#endif
-#ifndef PIN_THERM
       client.publish("homeassistant/switch/espAltherma/switch/config", "", true);
-#endif
-
+      // Subscribe
+      client.subscribe("espaltherma/POWER");
 #ifdef PIN_SG1
       // Smart Grid
       client.publish("homeassistant/select/espAltherma/sg/config", "{\"availability\":[{\"topic\":\"espaltherma/LWT\",\"payload_available\":\"Online\",\"payload_not_available\":\"Offline\"}],\"availability_mode\":\"all\",\"unique_id\":\"espaltherma_sg\",\"device\":{\"identifiers\":[\"ESPAltherma\"],\"manufacturer\":\"ESPAltherma\",\"model\":\"M5StickC PLUS ESP32-PICO\",\"name\":\"ESPAltherma\"},\"icon\":\"mdi:solar-power\",\"name\":\"EspAltherma Smart Grid\",\"command_topic\":\"espaltherma/sg/set\",\"command_template\":\"{% if value == 'Free Running' %} 0 {% elif value == 'Forced Off' %} 1 {% elif value == 'Recommended On' %} 2 {% elif value == 'Forced On' %} 3 {% else %} 0 {% endif %}\",\"options\":[\"Free Running\",\"Forced Off\",\"Recommended On\",\"Forced On\"],\"state_topic\":\"espaltherma/sg/state\",\"value_template\":\"{% set mapper = { '0':'Free Running', '1':'Forced Off', '2':'Recommended On', '3':'Forced On' } %} {% set word = mapper[value] %} {{ word }}\"}", true);
@@ -153,7 +144,6 @@ void callbackTherm(byte *payload, unsigned int length)
     saveEEPROM(!PIN_THERM_ACTIVE_STATE);
     client.publish("espaltherma/STATE", "OFF", true);
     mqttSerial.println("Turned OFF");
-#endif
   }
   else if (payload[1] == 'N')
   { //turn on
@@ -161,7 +151,6 @@ void callbackTherm(byte *payload, unsigned int length)
     saveEEPROM(PIN_THERM_ACTIVE_STATE);
     client.publish("espaltherma/STATE", "ON", true);
     mqttSerial.println("Turned ON");
-#endif
   }
   else if (payload[0] == 'R')//R(eset/eboot)
   {
