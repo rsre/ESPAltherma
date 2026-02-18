@@ -35,7 +35,7 @@ _If this project has any value for you, please consider [buying me a 🍺](https
 
 ## Preview
 
-![](doc/images/screenshot.png)
+![screenshot](doc/images/screenshot.png)
 
 # Prerequisites
 
@@ -60,7 +60,7 @@ _If this project has any value for you, please consider [buying me a 🍺](https
 2. Optional - If you are using an **M5StickC** (or M5Stack), select the corresponding environment from the status bar:
 Click  ![end m5](doc/images/defaultenv.png) and select **env:M5StickC** on the top. The status bar should display ![end m5](doc/images/m5envv.png)
 For **M5StickCPlus** select **env:M5StickCPlus**
-If you are using an **ESP8266** select the `nodemcuv2` environement.
+If you are using an **ESP8266** select the `nodemcuv2` environment.
 
 3. Edit the file `src/setup.h` as follows:
     - enter your wifi and mqtt settings
@@ -96,7 +96,7 @@ If you are using an **ESP8266** select the `nodemcuv2` environement.
   
     ```c++
     ...
-    LabelDef PROGMEM labelDefs[] = {
+    LabelDef labelDefs[] = {
     //  {0x00,0,801,0,-1,"*Refrigerant type"},
     {0x60,0,304,1,-1,"Data Enable/Disable"}, //<-- This value will be queried and reported
     // {0x60,1,152,1,-1,"Indoor Unit Address"},
@@ -139,7 +139,9 @@ Some heat pumps (ROTEX) have an X10A port which connects differently:
 
 ![](doc/images/rotexX10A.png)
 
-Some users reported that the 5V from their ROTEX was not enough to power their ESP32/ESP8266. In this case, use an USB charger to power the ESP32/ESP8266. The 5V from the X10A is then not needed. Whatever you do, **make sure you keep a wire connecting the GND of the ESP32/ESP8266 to the GND pin of the X10A (even if you power your ESP32/ESP8266 with a USB charger)!!**
+Pin 1 (on the left in the picture) is +5v. Some users reported that the 5V from their ROTEX was not strong enough to power their ESP32/ESP8266. In this case, use an USB charger to power the ESP32/ESP8266. The 5V from the X10A is then not needed.
+
+Whatever you do, **make sure you keep a wire connecting the GND of the ESP32/ESP8266 to the GND pin of the X10A (even if you power your ESP32/ESP8266 with a USB charger)!!**
 
 
 5. Cross check twice the connections and turn on your heat pump. Two new entities AlthermaSensor and AlthermaSwitch should appear in Home Assistant. AlthermaSensor holds the values as attributes.
@@ -152,7 +154,7 @@ $ mosquitto_sub -v -t "espaltherma/#"
 
 or via Home Assistant Configuration->Integration->MQTT Configure->Listen to topic espaltherma/# -> Start Listening
 
-## Step 3 (optional) - Controling your Daikin Altherma heat pump
+## Step 3 (optional) - Controlling your Daikin Altherma heat pump
 
 ESPAltherma cannot change the configuration values of the heat pump (see [FAQ](#faq)). However, ESPAltherma can control a relay on MQTT that can simulate an *external On Off thermostat*. Doing so allows to remotely turn on/off the heating function of your heat pump. A second relay can be used to trigger the cooling function.
 
@@ -259,22 +261,27 @@ In Home Assistant, all values reported by ESPAltherma are `attribute`s of the `e
 
 If you want to integrate specific `attribute`s in graphs, gauge etc. you need to declare them as `sensor`s using `template` in your `configuration.yaml`. See [HA doc on Template](https://www.home-assistant.io/integrations/template/).
 
-Eg. this template declares the 2 operation modes as entities:
+Eg. this template declares the 2 operation modes as entities, the DHW tank temperature and the current of the primary inverter:
 
 ```yaml
-sensor:
-  - platform: template
-    sensors:
-      espaltherma_operation:
-        friendly_name: "Operation mode"
-        value_template: "{{ state_attr('sensor.althermasensors','Operation Mode') }}"
-      espaltherma_iuoperation:
-        friendly_name: "Indoor Operation mode"
-        value_template: "{{ state_attr('sensor.althermasensors','I/U operation mode') }}"
-      espaltherma_dhw:
-        friendly_name: "DHW Temp"
-        value_template: "{{ state_attr('sensor.althermasensors','DHW tank temp. (R5T)') }}"
-        unit_of_measurement: '°C'
+template:
+  - unique_id: "espaltherma"  # will be prefixed to all unique IDs
+    sensor:
+    - name: "Operation mode"
+      unique_id: "operation"
+      state: "{{ state_attr('sensor.althermasensors','Operation Mode') }}"
+    - name: "Indoor Operation mode"
+      unique_id: "iuoperation"
+      state: "{{ state_attr('sensor.althermasensors','I/U operation mode') }}"
+    - name: "DHW Temp"
+      unique_id: "dhw"
+      state: "{{ state_attr('sensor.althermasensors','DHW tank temp. (R5T)') }}"
+      unit_of_measurement: '°C'
+    - name: "Inverter primary current"
+      unique_id: "inv_primary_current"
+      state: "{{ state_attr('sensor.althermasensors','INV primary current (A)') }}"
+      unit_of_measurement: 'A'
+      device_class: current
 ```
 
 After restarting Home Assistant, these entities can be added to an history card:
@@ -312,10 +319,10 @@ The information returned by ESPAltherma allows to calculate the coefficient of p
 When put in terms of ESPAltherma variables, the COP can be define as a sensor like this in the `sensor:` section of Home Assistant:
 
 ```yaml
-      espaltherma_cop:
-        friendly_name: "COP"
-        unit_of_measurement: 'COP'
-        value_template: "{% if is_state_attr('sensor.althermasensors','Operation Mode', 'Heating') and is_state_attr('sensor.althermasensors','Freeze Protection', 'OFF')  %} 
+    - name: "COP"
+      unique_id: "espaltherma_cop"
+      unit_of_measurement: 'COP'
+      state: "{% if is_state_attr('sensor.althermasensors','Operation Mode', 'Heating') and is_state_attr('sensor.althermasensors','Freeze Protection', 'OFF')  %} 
 {{ 
   ((state_attr('sensor.althermasensors','Flow sensor (l/min)')| float * 0.06 * 1.16 * (state_attr('sensor.althermasensors','Leaving water temp. before BUH (R1T)') | float - state_attr('sensor.althermasensors','Inlet water temp.(R4T)')|float) )
     /
@@ -329,9 +336,9 @@ When put in terms of ESPAltherma variables, the COP can be define as a sensor li
 
 ## Great! I can now monitor my heat pump! Can I change the configuration values too?
 
-Not directly. It might be possible to change registry values using the serial port but I'm not aware of this. If you know, comment on [the dedicated issue](/../../issues/1).
+Not directly. It might be possible to change registry values using the serial port but I'm not aware of this. If you know, comment on [the dedicated issue](https://github.com/raomin/ESPAltherma/issues/1).
 
-However, ESPAltherma, supports an extra GPIO to control a relay that you can plug as *external On/Off thermostat*. See [**Controling your Daikin Altherma heat pump**](#controling-your-daikin-altherma-heat-pump).
+However, ESPAltherma, supports an extra GPIO to control a relay that you can plug as *external On/Off thermostat*. See [**Controlling your Daikin Altherma heat pump**](#step-3-optional---controling-your-daikin-altherma-heat-pump).
 
 If you want to configure your heat pump using an arduino, you can interact with the P1P2 serial protocol (the one of the digital thermostats) using the [nice work on P1P2Serial](https://github.com/Arnold-n/P1P2Serial) of Arnold Niessen.
 
@@ -399,15 +406,13 @@ If this project is useful to you, and if you want, <b>[you can buy me a beer](ht
 
 You can also [sponsor this project](https://github.com/sponsors/raomin/) (ie regular beers :)) and become an official supporter of ESPAltherma and get your badge on this page!
 
-## ❤ Sponsors ❤
+## ❤ Regular Sponsors ❤
 
-<a href="https://github.com/kloni">@kloni (Tom Klonikowski)</a><br/>
-<a href="https://github.com/freddydeschepper">@freddydeschepper</a><br/>
-<a href="https://github.com/qwirx">@qris (Chris Wilson)</a><br/>
-<a href="https://github.com/mauromorello">@mauromorello</a><br/>
-<a href="https://github.com/tarmor1">@tarmor1</a>
-<a href="https://github.com/EvertJob">@EvertJob (toppe)</a>
-
+<a href="https://github.com/gerione">@gerione</a><br/>
+<a href="https://github.com/kloni">@retrack (Antoine Coetsier)</a><br/>
+<a href="https://github.com/EvertJob">@EvertJob (toppe)</a><br/>
+<a href="https://github.com/FusisCaesar">@FusisCaesar</a><br/>
+<a href="https://github.com/Mychel60">Michael</a><br/>
 
 # License
 ESPAltherma is licensed under ![MIT Licence](https://img.shields.io/github/license/raomin/ESPAltherma.svg?style=for-the-badge)

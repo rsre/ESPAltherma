@@ -89,7 +89,7 @@ public:
             break;
         case 105:
             dblData = (double)getSignedValue(data, num, 0) * 0.1;
-            Serial.printf("%f\n", dblData);
+            // Serial.printf("%f\n", dblData);
             break;
         case 106:
             dblData = (double)getSignedValue(data, num, 1) * 0.1;
@@ -196,8 +196,20 @@ public:
         case 158:
             dblData = (double)getUnsignedValue(data, num, 1) / 256.0 * 2.0;
             break;
+        case 161:
+            dblData = (double)getUnsignedValue(data, num, 1) * 0.5;
+            break;
+        case 162:
+            dblData = (double)(getUnsignedValue(data, num, 1) - 64) * 0.5;
+            break;
+        case 163:
+            dblData = (double)getUnsignedValue(data, num, 1) * 0.25;
+            break;
         case 164:
             dblData = (double)getUnsignedValue(data, num, 1) * 5;
+            break;
+        case 165:
+            dblData = (double)(getUnsignedValue(data, num, 0) & 16383);
             break;
         case 200:
             convertTable200(data, def->asString);
@@ -219,6 +231,15 @@ public:
                 dblData = (uint)(double)data[0];
                 break;
             }
+
+        case 215:
+        case 216:
+		{
+			int num = data[0] >> 4;
+			int num2 = (int)(data[0] & 15);
+            sprintf(def->asString,"{0:%d}{1:%d}", num, num2);
+            return;
+		}
 
         case 201:
         case 217:
@@ -248,21 +269,27 @@ public:
         case 401:
             dblData = (double)getSignedValue(data, num, 0);
             dblData = convertPress2Temp(dblData);
+            break;
         case 402:
             dblData = (double)getSignedValue(data, num, 1);
             dblData = convertPress2Temp(dblData);
+            break;
         case 403:
             dblData = (double)getSignedValue(data, num, 0) / 256.0;
             dblData = convertPress2Temp(dblData);
+            break;
         case 404:
             dblData = (double)getSignedValue(data, num, 1) / 256.0;
             dblData = convertPress2Temp(dblData);
+            break;
         case 405:
             dblData = (double)getSignedValue(data, num, 0) * 0.1;
             dblData = convertPress2Temp(dblData);
+            break;
         case 406:
             dblData = (double)getSignedValue(data, num, 1) * 0.1;
             dblData = convertPress2Temp(dblData);
+            break;
 
         default:
             // conversion is not available

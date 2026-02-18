@@ -2,10 +2,14 @@
 #define mqttSerial_h
 #include "Stream.h"
 #include <PubSubClient.h>
-#ifdef ARDUINO_M5Stick_C_Plus
+#ifdef ARDUINO_M5Stick_C_Plus2
+#include <M5StickCPlus2.h>
+#elif ARDUINO_M5Stick_C_Plus
 #include <M5StickCPlus.h>
 #elif ARDUINO_M5Stick_C
 #include <M5StickC.h>
+#elif ARDUINO_M5Stack_Tough
+#include <M5Tough.h>
 #endif
 class MQTTSerial: public Stream
 {
@@ -59,17 +63,19 @@ MQTTSerial::MQTTSerial()
 }
 size_t MQTTSerial::write(const uint8_t *buffer, size_t size)
 {
-#ifdef ARDUINO_M5Stick_C
+#if defined(ARDUINO_M5Stick_C) || defined(ARDUINO_M5Stack_Tough)
     if (M5.Lcd.getCursorY()+13>M5.Lcd.height()){
         M5.Lcd.fillScreen(TFT_BLACK);
         M5.Lcd.setCursor(0,0);
     }
     M5.Lcd.print((const char*) buffer);
 #endif
+#ifndef DISABLE_LOG_MESSAGES
     if (WiFi.status() == WL_CONNECTED && _client!=nullptr &&_client->connected()){
         _client->publish(_topic,buffer,size);
     }
     Serial.write(buffer,size);
+#endif
     return size;
 }
 

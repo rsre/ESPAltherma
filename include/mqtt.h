@@ -1,6 +1,7 @@
 #include <PubSubClient.h>
 #include <EEPROM.h>
 #include "restart.h"
+#include "comm.h"
 
 #define MQTT_attr "espaltherma/ATTR"
 #define MQTT_lwt "espaltherma/LWT"
@@ -17,13 +18,23 @@ char jsonbuff[MAX_MSG_SIZE] = "[{\0";
 char jsonbuff[MAX_MSG_SIZE] = "{\0";
 #endif
 
+#ifdef MQTT_ENCRYPTED
+#include <WiFiClientSecure.h>
+WiFiClientSecure espClient;
+#else
 WiFiClient espClient;
+#endif
 PubSubClient client(espClient);
 
 void sendValues()
 {
   Serial.printf("Sending values in MQTT.\n");
-#ifdef ARDUINO_M5Stick_C
+#ifdef ARDUINO_M5Stick_C_Plus2
+  //Add Power values
+  // getBatteryVoltage returns battery voltage [mV] as an int16_t
+  float batteryVoltage = (float) M5.Power.getBatteryVoltage() / 1000; // convert to V as a float
+  snprintf(jsonbuff + strlen(jsonbuff),MAX_MSG_SIZE - strlen(jsonbuff) , "\"%s\":\"%.3gV\",", "M5BatV", batteryVoltage);
+#elif ARDUINO_M5Stick_C
   //Add M5 APX values
   snprintf(jsonbuff + strlen(jsonbuff),MAX_MSG_SIZE - strlen(jsonbuff) , "\"%s\":\"%.3gV\",\"%s\":\"%gmA\",", "M5VIN", M5.Axp.GetVinVoltage(),"M5AmpIn", M5.Axp.GetVinCurrent());
   snprintf(jsonbuff + strlen(jsonbuff),MAX_MSG_SIZE - strlen(jsonbuff) , "\"%s\":\"%.3gV\",\"%s\":\"%gmA\",", "M5BatV", M5.Axp.GetBatVoltage(),"M5BatCur", M5.Axp.GetBatCurrent());
@@ -52,18 +63,17 @@ void readEEPROM(){
   if ('R' == EEPROM.read(EEPROM_CHK)){
 #ifdef PIN_THERM
     digitalWrite(PIN_THERM,EEPROM.read(EEPROM_STATE));
-    mqttSerial.printf("Restoring previous state: %s",(EEPROM.read(EEPROM_STATE) == THERM_RELAY_INACTIVE_STATE)? "Off":"On" );
-#endif
+    mqttSerial.printf("Restoring previous state: %s",(EEPROM.read(EEPROM_STATE) == PIN_THERM_ACTIVE_STATE)? "On":"Off" );
   }
   else{
     mqttSerial.printf("EEPROM not initialized (%d). Initializing...",EEPROM.read(EEPROM_CHK));
     EEPROM.write(EEPROM_CHK,'R');
 #ifdef PIN_THERM
-    EEPROM.write(EEPROM_STATE,THERM_RELAY_INACTIVE_STATE);
+    EEPROM.write(EEPROM_STATE,!PIN_THERM_ACTIVE_STATE);
 #endif
     EEPROM.commit();
 #ifdef PIN_THERM
-    digitalWrite(PIN_THERM,THERM_RELAY_INACTIVE_STATE);
+    digitalWrite(PIN_THERM,!PIN_THERM_ACTIVE_STATE);
 #endif
   }
 }
@@ -92,8 +102,26 @@ void reconnectMqtt()
 #endif
 
 #ifdef PIN_SG1
-      client.publish("homeassistant/sg/espAltherma/config", "{\"name\":\"AlthermaSmartGrid\",\"cmd_t\":\"~/set\",\"stat_t\":\"~/state\",\"~\":\"espaltherma/sg\"}", true);
+      // Smart Grid
+      client.publish("homeassistant/select/espAltherma/sg/config", "{\"availability\":[{\"topic\":\"espaltherma/LWT\",\"payload_available\":\"Online\",\"payload_not_available\":\"Offline\"}],\"availability_mode\":\"all\",\"unique_id\":\"espaltherma_sg\",\"device\":{\"identifiers\":[\"ESPAltherma\"],\"manufacturer\":\"ESPAltherma\",\"model\":\"M5StickC PLUS ESP32-PICO\",\"name\":\"ESPAltherma\"},\"icon\":\"mdi:solar-power\",\"name\":\"EspAltherma Smart Grid\",\"command_topic\":\"espaltherma/sg/set\",\"command_template\":\"{% if value == 'Free Running' %} 0 {% elif value == 'Forced Off' %} 1 {% elif value == 'Recommended On' %} 2 {% elif value == 'Forced On' %} 3 {% else %} 0 {% endif %}\",\"options\":[\"Free Running\",\"Forced Off\",\"Recommended On\",\"Forced On\"],\"state_topic\":\"espaltherma/sg/state\",\"value_template\":\"{% set mapper = { '0':'Free Running', '1':'Forced Off', '2':'Recommended On', '3':'Forced On' } %} {% set word = mapper[value] %} {{ word }}\"}", true);
       client.subscribe("espaltherma/sg/set");
+      client.publish("espaltherma/sg/state", "0");
+#endif
+
+#ifdef SAFETY_RELAY_PIN
+      // Safety relay
+      client.publish("homeassistant/switch/espAltherma/safety/config", "{\"name\":\"Altherma Safety\",\"cmd_t\":\"~/SAFETY\",\"stat_t\":\"~/SAFETY_STATE\",\"pl_off\":\"0\",\"pl_on\":\"1\",\"~\":\"espaltherma\"}", true);
+      client.subscribe("espaltherma/SAFETY");
+#endif
+
+#ifdef DEBUG_SERIAL
+      // DebugSerial - MQTT<>Serial gateway
+      client.subscribe("espaltherma/serialTX");
+#endif
+
+#ifndef PIN_SG1
+      // Publish empty retained message so discovered entities are removed from HA
+      client.publish("homeassistant/select/espAltherma/sg/config", "", true);
 #endif
     }
     else
@@ -121,18 +149,16 @@ void callbackTherm(byte *payload, unsigned int length)
   // Ok I'm not super proud of this, but it works :p
   if (payload[1] == 'F')
   { //turn off
-#ifdef PIN_THERM
-    digitalWrite(PIN_THERM, THERM_RELAY_INACTIVE_STATE);
-    saveEEPROM(THERM_RELAY_INACTIVE_STATE);
+    digitalWrite(PIN_THERM, !PIN_THERM_ACTIVE_STATE);
+    saveEEPROM(!PIN_THERM_ACTIVE_STATE);
     client.publish("espaltherma/STATE", "OFF", true);
     mqttSerial.println("Turned OFF");
 #endif
   }
   else if (payload[1] == 'N')
   { //turn on
-#ifdef PIN_THERM
-    digitalWrite(PIN_THERM, THERM_RELAY_ACTIVE_STATE);
-    saveEEPROM(THERM_RELAY_ACTIVE_STATE);
+    digitalWrite(PIN_THERM, PIN_THERM_ACTIVE_STATE);
+    saveEEPROM(PIN_THERM_ACTIVE_STATE);
     client.publish("espaltherma/STATE", "ON", true);
     mqttSerial.println("Turned ON");
 #endif
@@ -194,6 +220,79 @@ void callbackSg(byte *payload, unsigned int length)
 }
 #endif
 
+#ifdef SAFETY_RELAY_PIN
+void callbackSafety(byte *payload, unsigned int length)
+{
+  payload[length] = '\0';
+
+  if (payload[0] == '0')
+  {
+    // Set Safety relay to OFF
+    digitalWrite(SAFETY_RELAY_PIN, !SAFETY_RELAY_ACTIVE_STATE);
+    client.publish("espaltherma/SAFETY_STATE", "0", true);
+  }
+  else if (payload[0] == '1')
+  {
+    // Set Safety relay to ON
+    digitalWrite(SAFETY_RELAY_PIN, SAFETY_RELAY_ACTIVE_STATE);
+    client.publish("espaltherma/SAFETY_STATE", "1", true);
+  }
+  else
+  {
+    Serial.printf("Unknown message: %s\n", payload);
+  }
+}
+#endif
+
+#ifdef DEBUG_SERIAL
+void callbackDebugSerial(byte *payload, unsigned int length)
+{
+  payload[length] = '\0';
+  
+  // Send message to serial port
+  MySerial.write(payload, length);
+  MySerial.flush();
+  
+  // Wait for response with timeout
+  unsigned long startTime = millis();
+  const unsigned long timeout = 1000; // 1 second timeout
+  byte responseBuffer[256]; // Buffer to store raw binary data
+  int responseLength = 0;
+  
+  while (millis() - startTime < timeout && responseLength < sizeof(responseBuffer))
+  {
+    if (MySerial.available())
+    {
+      responseBuffer[responseLength++] = MySerial.read();
+      
+      // Reset timeout if we're still receiving data
+      startTime = millis();
+    }
+    
+    // Allow other operations during waiting
+    client.loop();
+    ArduinoOTA.handle();
+    yield();
+  }
+  
+  // Publish response if we got any data, encoded as hex string
+  if (responseLength > 0)
+  {
+    String hexResponse = "";
+    for (int i = 0; i < responseLength; i++)
+    {
+      if (i > 0) hexResponse += " ";
+      if (responseBuffer[i] < 0x10) hexResponse += "0";
+      hexResponse += String(responseBuffer[i], HEX);
+    }
+    hexResponse.toUpperCase();
+    
+    client.publish("espaltherma/serialRX", hexResponse.c_str());
+  }
+}
+#endif
+
+
 void callback(char *topic, byte *payload, unsigned int length)
 {
   Serial.printf("Message arrived [%s] : %s\n", topic, payload);
@@ -208,6 +307,19 @@ void callback(char *topic, byte *payload, unsigned int length)
     callbackSg(payload, length);
   }
 #endif
+#ifdef SAFETY_RELAY_PIN
+  else if (strcmp(topic, "espaltherma/SAFETY") == 0)
+  {
+    callbackSafety(payload, length);
+  }
+#endif
+#ifdef DEBUG_SERIAL
+  else if (strcmp(topic, "espaltherma/serialTX") == 0)
+  {
+    callbackDebugSerial(payload, length);
+  }
+#endif
+
   else
   {
     Serial.printf("Unknown topic: %s\n", topic);
